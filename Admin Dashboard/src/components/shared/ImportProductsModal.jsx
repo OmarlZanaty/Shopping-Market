@@ -232,8 +232,12 @@ export default function ImportProductsModal({ lang, onClose }) {
                   <span className="font-bold block">
                     {t('الأسماء والأسعار فقط', 'Names and prices only')}
                   </span>
-                  {t('لا يغيّر المخزون ولا يخفي المنتجات ولا يعيد ترتيب الأقسام — أي عمود آخر في الشيت يتم تجاهله.',
-                     'Stock, availability and categories are left untouched — any other column in the sheet is ignored.')}
+                  {t('لا يغيّر المخزون ولا يعيد ترتيب الأقسام — أي عمود آخر في الشيت يتم تجاهله.',
+                     'Stock and categories are left untouched — any other column in the sheet is ignored.')}
+                  <span className="block mt-1 text-[#2E5E99]">
+                    {t('حالة الإتاحة لا تتغير من الاستيراد أبداً — تُضبط من شاشة المنتجات أو تطبيق المندوب.',
+                       'Availability is never changed by an import — it is set from the products screen or the agent app.')}
+                  </span>
                 </span>
               </label>
             )}

@@ -38,8 +38,15 @@ UPDATE_FIELDS = [
     'name_ar', 'name_en', 'description_ar', 'description_en',
     'original_price', 'discount_price', 'cost_price',
     'quantity_in_stock', 'low_stock_threshold', 'sell_unit',
-    'is_weight_based', 'is_available', 'image_url_s3', 'main_image',
+    'is_weight_based', 'image_url_s3', 'main_image',
 ]
+
+# Availability is live state, not catalogue data: preparers flip it from the
+# agent app the moment a shelf empties. A sheet exported hours earlier carries
+# a stale column, so applying it on re-import silently puts sold-out products
+# back on sale (or hides live ones). The column is still exported for reference
+# and still read, but never written — it is reported as ignored instead.
+IGNORED_ON_IMPORT = ('is_available',)
 
 REQUIRED_FOR_CREATE = ('name_ar', 'original_price')
 
@@ -141,10 +148,9 @@ def _build_updates(row):
         if unit not in valid:
             raise RowError(f'sell_unit: "{v}" is not one of {", ".join(valid)}')
         updates['sell_unit'] = unit
-    for f in ('is_weight_based', 'is_available'):
-        v = _cell(row, f)
-        if v is not None:
-            updates[f] = _bool(v, f)
+    v = _cell(row, 'is_weight_based')
+    if v is not None:
+        updates['is_weight_based'] = _bool(v, 'is_weight_based')
     v = _cell(row, 'image_url')
     if v is not None:
         if not v.lower().startswith(('http://', 'https://')):
@@ -220,6 +226,7 @@ def run_import(rows, user, store_id, dry_run=False, header_row=1, names_prices_o
     cat_assignments = []           # (Product, [Category]) — set() semantics, applied in bulk
 
     seen = set()
+    ignored_seen = set()
     for idx, row in enumerate(rows):
         rownum = row.get(ROW_NUMBER_KEY) or idx + header_row + 1  # row as the client sees it
         barcode = _cell_quiet(row, 'barcode')
@@ -231,6 +238,9 @@ def run_import(rows, user, store_id, dry_run=False, header_row=1, names_prices_o
                 raise RowError('duplicate barcode in file')
             seen.add(barcode)
 
+            for f in IGNORED_ON_IMPORT:
+                if _cell_quiet(row, f) is not None:
+                    ignored_seen.add(f)
             updates = _build_updates(row)
             categories, missing = None, []
             cats_cell = _cell(row, 'categories')
@@ -287,6 +297,13 @@ def run_import(rows, user, store_id, dry_run=False, header_row=1, names_prices_o
             result['errors'].append({'row': rownum, 'barcode': barcode or '', 'reason': str(e)})
         except Exception as e:  # unexpected validation failure on this row
             result['errors'].append({'row': rownum, 'barcode': barcode or '', 'reason': f'unexpected error: {e}'})
+
+    for f in sorted(ignored_seen):
+        result['warnings'].append({
+            'row': 0, 'barcode': '',
+            'reason': f'"{f}" column ignored — availability is set from the '
+                      'products screen and the agent app, never from a sheet',
+        })
 
     if not dry_run and (to_update or to_create):
         try:
