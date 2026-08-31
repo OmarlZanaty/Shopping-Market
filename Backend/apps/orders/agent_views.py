@@ -623,7 +623,19 @@ class AgentItemResetView(APIView):
         was_unavailable = item.status == OrderItem.ItemStatus.UNAVAILABLE
         item.status = OrderItem.ItemStatus.PENDING
         item.actual_qty = None
-        item.save(update_fields=['status', 'actual_qty'])
+        # The original is back on the shelf, so any replacement offer is void.
+        item.substitute_product = None
+        item.save(update_fields=['status', 'actual_qty', 'substitute_product'])
+        # Close any substitute suggestion still waiting on the customer, so the
+        # offer stops showing and the approval reminder doesn't fire.
+        OrderAdjustment.objects.filter(
+            order_item=item,
+            action_type=OrderAdjustment.AdjustmentType.SUBSTITUTE_SUGGESTED,
+            customer_approval_status=OrderAdjustment.ApprovalStatus.PENDING,
+        ).update(
+            customer_approval_status=OrderAdjustment.ApprovalStatus.REJECTED,
+            reason='Withdrawn — item re-checked and found in stock',
+        )
         # Restore the item's amount back into the order total.
         item.order.calculate_totals()
         # Re-checking a previously out-of-stock item puts it back on sale.
