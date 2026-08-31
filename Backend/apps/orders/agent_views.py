@@ -526,6 +526,10 @@ class AgentItemSubstituteView(APIView):
         item.save(update_fields=['substitute_product', 'status'])
         # Original item is now unavailable → drop it from the total.
         item.order.calculate_totals()
+        # Suggesting a replacement means the original is off the shelf — hide it
+        # from the catalogue too (unless the substitute *is* the same product).
+        if substitute.id != item.product_id:
+            _set_product_availability(item.product, False, branch=item.order.branch)
 
         adj = OrderAdjustment.objects.create(
             order=item.order, order_item=item,
