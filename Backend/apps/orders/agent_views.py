@@ -49,6 +49,45 @@ def _push(user, title_ar, title_en, body_ar, body_en, data=None):
         pass
 
 
+def _broadcast_product_availability(product):
+    """Tell the admin dashboard to refresh its cached availability for a product."""
+    try:
+        from channels.layers import get_channel_layer
+        from asgiref.sync import async_to_sync
+        cl = get_channel_layer()
+        if cl:
+            async_to_sync(cl.group_send)('admin_dashboard', {
+                'type': 'product_availability_changed',
+                'product_id': str(product.id),
+                'is_available': product.is_available,
+            })
+    except Exception:
+        pass
+
+
+def _set_product_availability(product, available, branch=None):
+    """Mirror an agent's in-order stock call onto the catalogue.
+
+    Marking an item unavailable while picking means the shelf is empty, so the
+    product is hidden from customers store-wide (and for the order's branch, if
+    per-branch stock is tracked) until someone flips it back.
+    """
+    if product is None or product.is_available == available:
+        return
+    product.is_available = available
+    product.save(update_fields=['is_available'])
+    if branch is not None:
+        ProductBranch.objects.filter(product=product, branch=branch).update(
+            is_available=available)
+    _broadcast_product_availability(product)
+    if available:
+        try:
+            from .tasks import notify_stock_waitlist
+            notify_stock_waitlist.delay(str(product.id))
+        except Exception:
+            pass
+
+
 def _schedule_approval_timeout(adjustment):
     """Spec: 15-min timer to remind agent if customer doesn't respond."""
     from .tasks import approval_timeout_remind
@@ -370,6 +409,8 @@ class AgentItemUnavailableView(APIView):
         item.save(update_fields=['status'])
         # Drop the item's amount from the order total.
         item.order.calculate_totals()
+        # The shelf is empty — hide the product from the catalogue too.
+        _set_product_availability(item.product, False, branch=item.order.branch)
         adj = OrderAdjustment.objects.create(
             order=item.order, order_item=item,
             preparer=request.user if request.user.role == 'preparer' else None,
@@ -575,11 +616,15 @@ class AgentItemResetView(APIView):
                 f'Item cannot be reset from status "{item.status}"',
                 status_code=400,
             )
+        was_unavailable = item.status == OrderItem.ItemStatus.UNAVAILABLE
         item.status = OrderItem.ItemStatus.PENDING
         item.actual_qty = None
         item.save(update_fields=['status', 'actual_qty'])
         # Restore the item's amount back into the order total.
         item.order.calculate_totals()
+        # Re-checking a previously out-of-stock item puts it back on sale.
+        if was_unavailable:
+            _set_product_availability(item.product, True, branch=item.order.branch)
         return ok({'status': 'pending', 'item_id': item.id})
 
 
