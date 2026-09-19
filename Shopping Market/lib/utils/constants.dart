@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 class AppConfig {
-  static const String baseUrl = 'https://63-186-157-245.sslip.io/api/v1';
-  static const String wsBaseUrl = 'wss://63-186-157-245.sslip.io';
+  static const String baseUrl = 'https://shop.almobarmg.com/api/v1';
+  static const String wsBaseUrl = 'wss://shop.almobarmg.com';
   static const String googleMapsApiKey = 'YOUR_GOOGLE_MAPS_API_KEY';
   // 60s was long enough that a single stalled call looked like a hang: the home
   // screen fans out four requests and `_safe` retries each once, so a bad

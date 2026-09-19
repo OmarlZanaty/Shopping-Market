@@ -5,20 +5,20 @@ import 'package:flutter/foundation.dart';
 class ApiConstants {
   ApiConstants._();
 
-  // NB: there is no `api.shopping-market.com` DNS record yet, so release
-  // builds must point at the server's IP directly — otherwise the APK fails
-  // on every device with "Failed host lookup". Override with
-  // --dart-define=API_BASE_URL=... once a real domain + TLS cert exist.
+  // shop.almobarmg.com is an A record on the Hetzner box, with TLS terminated
+  // by the shared Caddy edge proxy. Pointing at a name rather than an IP is
+  // what lets the server move without shipping a new build; override with
+  // --dart-define=API_BASE_URL=... for staging.
   static String get baseUrl {
     const fromEnv = String.fromEnvironment('API_BASE_URL');
     if (fromEnv.isNotEmpty) return fromEnv;
-    return 'http://63.186.157.245/api/v1';
+    return 'https://shop.almobarmg.com/api/v1';
   }
 
   static String get wsBaseUrl {
     const fromEnv = String.fromEnvironment('WS_BASE_URL');
     if (fromEnv.isNotEmpty) return fromEnv;
-    return 'ws://63.186.157.245';
+    return 'wss://shop.almobarmg.com';
   }
 
   // Auth

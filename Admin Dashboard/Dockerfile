@@ -4,7 +4,7 @@ COPY package*.json ./
 RUN npm install
 COPY . .
 # Injected at build time so Vite can bake the correct API URL into the bundle
-ARG VITE_API_BASE_URL=http://63.186.157.245/api/v1
+ARG VITE_API_BASE_URL=https://shop.almobarmg.com/api/v1
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 # Google Maps browser key for the delivery-zone editor. Empty by default: the
 # editor falls back to OpenStreetMap when it is missing, so a build without the

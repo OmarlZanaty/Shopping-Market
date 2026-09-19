@@ -9,14 +9,14 @@ class ApiConstants {
   static String get baseUrl {
     const fromEnv = String.fromEnvironment('API_BASE_URL');
     if (fromEnv.isNotEmpty) return fromEnv;
-    return 'https://63-186-157-245.sslip.io/api/v1';
+    return 'https://shop.almobarmg.com/api/v1';
   }
 
   /// WebSocket base URL.
   static String get wsBaseUrl {
     const fromEnv = String.fromEnvironment('WS_BASE_URL');
     if (fromEnv.isNotEmpty) return fromEnv;
-    return 'wss://63-186-157-245.sslip.io';
+    return 'wss://shop.almobarmg.com';
   }
 
   static const Duration connectTimeout = Duration(seconds: 30);
