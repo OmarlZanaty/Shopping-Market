@@ -89,3 +89,6 @@ GoogleService-Info.plist
 !Shopping Market/**/AppIcon.appiconset/*.png
 !Shopping Market/**/mipmap-*/ic_launcher*.png
 !Shopping Market/assets/images/logo.png
+!Shopping Market Agent/**/mipmap-*/ic_launcher*.png
+!Shopping Market Agent/**/AppIcon.appiconset/*.png
+!Shopping Market Agent/assets/images/*.png

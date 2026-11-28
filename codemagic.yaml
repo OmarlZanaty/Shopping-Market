@@ -217,7 +217,7 @@ workflows:
       events:
         - tag
       tag_patterns:
-        - pattern: 'android-*'
+        - pattern: 'android-customer-*'
           include: true
     environment:
       flutter: 3.41.9
@@ -242,7 +242,7 @@ workflows:
       events:
         - tag
       tag_patterns:
-        - pattern: 'android-*'
+        - pattern: 'android-agent-*'
           include: true
     environment:
       flutter: 3.41.9
