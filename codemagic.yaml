@@ -206,3 +206,56 @@ workflows:
         # submission later once TestFlight looks good.
         submit_to_testflight: true
         # Leave beta groups empty until you create one in App Store Connect.
+
+  android-customer-release:
+    name: Android Customer – release
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: "Shopping Market"
+    environment:
+      flutter: 3.41.9
+      android_signing:
+        - sm_customer_upload
+      groups:
+        - sm_android_firebase   # GOOGLE_SERVICES_JSON = base64 of google-services.json
+    scripts:
+      - name: Restore Firebase config and signing
+        script: |
+          set -e
+          echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n'             "$CM_KEYSTORE_PATH" "$CM_KEYSTORE_PASSWORD" "$CM_KEY_ALIAS" "$CM_KEY_PASSWORD" > android/key.properties
+          flutter pub get
+      - name: Build
+        script: |
+          set -e
+          flutter build appbundle --release
+          flutter build apk --release
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
+      - build/app/outputs/flutter-apk/*.apk
+
+  android-agent-release:
+    name: Android Agent – release
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: "Shopping Market Agent"
+    environment:
+      flutter: 3.41.9
+      android_signing:
+        - sm_agent_upload
+      groups:
+        - sm_android_firebase   # GOOGLE_SERVICES_JSON = base64 of google-services.json
+    scripts:
+      - name: Restore Firebase config and signing
+        script: |
+          set -e
+          echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n'             "$CM_KEYSTORE_PATH" "$CM_KEYSTORE_PASSWORD" "$CM_KEY_ALIAS" "$CM_KEY_PASSWORD" > android/key.properties
+          flutter pub get
+      - name: Build
+        script: |
+          set -e
+          flutter build apk --release
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
+      - build/app/outputs/flutter-apk/*.apk
