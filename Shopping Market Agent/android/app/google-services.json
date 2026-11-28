@@ -1,0 +1,92 @@
+{
+  "project_info": {
+    "project_number": "676476995798",
+    "project_id": "market-fresh-105a4",
+    "storage_bucket": "market-fresh-105a4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:676476995798:android:ff94ea5f7c45ab542d2177",
+        "android_client_info": {
+          "package_name": "com.almobarmg.shoppingmarket"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "676476995798-ah2qog7di2iv0esq7hstt3fhv7h7vmb9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.almobarmg.shoppingmarket",
+            "certificate_hash": "e5b1dd25b25248184feea5a437491b0a841001f3"
+          }
+        },
+        {
+          "client_id": "676476995798-kl4o8tc475vdeju3jpur70lv3gdu63un.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.almobarmg.shoppingmarket",
+            "certificate_hash": "1a9fd10be3b899476659bc505c8f01b54f2c7e86"
+          }
+        },
+        {
+          "client_id": "676476995798-t9iee3c0beuedimb1pt8rninmr1fmlq6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.almobarmg.shoppingmarket",
+            "certificate_hash": "ef5b530a649f7e87e1216895332823555b3c98ab"
+          }
+        },
+        {
+          "client_id": "676476995798-d3bslkpm83759612jgih0mvmc5lni4vl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCL5Ti2AhOBsaf2le13izbKp6I-5FaSwqc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "676476995798-d3bslkpm83759612jgih0mvmc5lni4vl.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:676476995798:android:3f1e9693445dba632d2177",
+        "android_client_info": {
+          "package_name": "com.almobarmg.shoppingmarketagent"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "676476995798-d3bslkpm83759612jgih0mvmc5lni4vl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCL5Ti2AhOBsaf2le13izbKp6I-5FaSwqc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "676476995798-d3bslkpm83759612jgih0mvmc5lni4vl.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

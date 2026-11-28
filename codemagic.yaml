@@ -207,6 +207,7 @@ workflows:
         submit_to_testflight: true
         # Leave beta groups empty until you create one in App Store Connect.
 
+  # Android output is debug-signed here; re-sign with the upload keystore after download.
   android-customer-release:
     name: Android Customer – release
     instance_type: mac_mini_m2
@@ -220,17 +221,9 @@ workflows:
           include: true
     environment:
       flutter: 3.41.9
-      android_signing:
-        - sm_customer_upload
-      groups:
-        - sm_android_firebase   # GOOGLE_SERVICES_JSON = base64 of google-services.json
     scripts:
-      - name: Restore Firebase config and signing
-        script: |
-          set -e
-          echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
-          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n'             "$CM_KEYSTORE_PATH" "$CM_KEYSTORE_PASSWORD" "$CM_KEY_ALIAS" "$CM_KEY_PASSWORD" > android/key.properties
-          flutter pub get
+      - name: Get packages
+        script: flutter pub get
       - name: Build
         script: |
           set -e
@@ -253,17 +246,9 @@ workflows:
           include: true
     environment:
       flutter: 3.41.9
-      android_signing:
-        - sm_agent_upload
-      groups:
-        - sm_android_firebase   # GOOGLE_SERVICES_JSON = base64 of google-services.json
     scripts:
-      - name: Restore Firebase config and signing
-        script: |
-          set -e
-          echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
-          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n'             "$CM_KEYSTORE_PATH" "$CM_KEYSTORE_PASSWORD" "$CM_KEY_ALIAS" "$CM_KEY_PASSWORD" > android/key.properties
-          flutter pub get
+      - name: Get packages
+        script: flutter pub get
       - name: Build
         script: |
           set -e
