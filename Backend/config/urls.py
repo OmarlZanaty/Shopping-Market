@@ -31,6 +31,7 @@ urlpatterns = [
     path('api/v1/analytics/', include('apps.analytics.urls')),
     path('api/v1/', include(('apps.core.urls', 'core'), namespace='core')),
     path('privacy-policy/', TemplateView.as_view(template_name='privacy_policy.html'), name='privacy_policy'),
+    path('delete-account/', TemplateView.as_view(template_name='delete_account.html'), name='delete_account'),
 
     # ───────── Spec-shape aliases (no v1 prefix, matches the prompt verbatim) ─────────
     path('api/auth/', include('apps.users.urls')),
