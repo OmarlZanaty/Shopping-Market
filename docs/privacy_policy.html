@@ -17,7 +17,7 @@
 <body>
 
 <h1>سياسة الخصوصية — Shopping Market</h1>
-<p class="updated">آخر تحديث: 7 يوليو 2026 — Last updated: July 7, 2026</p>
+<p class="updated">آخر تحديث: 30 نوفمبر 2026 — Last updated: November 30, 2026</p>
 
 <p>
 تطبيق "Shopping Market" (Market Fresh) هو تطبيق توصيل مشتريات من السوبر ماركت، ويشمل واجهتين: تطبيق العميل وتطبيق المندوب (السائق).
@@ -31,12 +31,12 @@ This page explains what data the app collects, how it is used, and who it is sha
 <h2>١. البيانات التي نجمعها — Data We Collect</h2>
 <ul>
 <li>
-  <strong>معلومات الحساب:</strong> الاسم الكامل ورقم الهاتف (مطلوبان لإنشاء الحساب). البريد الإلكتروني والاسم يتم استلامهما فقط في حال تسجيل الدخول عبر جوجل.
-  <div class="en"><strong>Account info:</strong> Full name and phone number (required at signup). Email and display name are only received if you sign in with Google.</div>
+  <strong>معلومات الحساب:</strong> الاسم الكامل ورقم الهاتف (مطلوبان لإنشاء الحساب). البريد الإلكتروني والاسم يتم استلامهما فقط في حال تسجيل الدخول عبر جوجل أو Apple. يتم التحقق من رقم الهاتف برمز يُرسل عبر خدمة Firebase Authentication.
+  <div class="en"><strong>Account info:</strong> Full name and phone number (required at signup). Email and display name are only received if you sign in with Google or Apple. Phone numbers are verified with a one-time code through Firebase Authentication.</div>
 </li>
 <li>
-  <strong>الموقع الجغرافي:</strong> نستخدم موقعك لتحديد عنوان التوصيل عند اختيار عنوانك على الخريطة. بالنسبة لمندوبي التوصيل، يتم تتبع الموقع بشكل مباشر أثناء استخدام التطبيق لإتمام عملية التوصيل ومتابعة الطلب.
-  <div class="en"><strong>Location:</strong> Used to set your delivery address (map picker) for customers, and to provide live location tracking for drivers while actively delivering an order. We do not collect location in the background when the app is closed.</div>
+  <strong>الموقع الجغرافي:</strong> نستخدم موقعك لتحديد عنوان التوصيل عند اختيار عنوانك على الخريطة. تطبيق العميل لا يجمع الموقع في الخلفية. أما تطبيق المندوب فيجمع موقع المندوب أثناء التوصيل حتى يتمكن العميل من متابعته على الخريطة، وقد يستمر ذلك والتطبيق يعمل في الخلفية أو الشاشة مغلقة.
+  <div class="en"><strong>Location:</strong> Used to set the customer's delivery address (map picker). The customer app does not collect location in the background. The driver app collects the driver's location during deliveries so the customer can follow the order on the map, and this may continue while the app is in the background or the screen is off.</div>
 </li>
 <li>
   <strong>العنوان:</strong> عنوان التوصيل التفصيلي (المبنى، الطابق، الشقة، أقرب علامة مميزة) وإحداثياته.
@@ -71,16 +71,37 @@ This page explains what data the app collects, how it is used, and who it is sha
 <div class="en">The app does not use any advertising analytics or marketing-tracking SDKs (no Facebook SDK, no ad networks, no advertising identifiers). Your data is not shared with advertising companies.</div>
 
 <h2>٣. مشاركة البيانات — Data Sharing</h2>
-<p>
-نشارك المعلومات الضرورية فقط مع: بوابة الدفع Paymob (لإتمام عمليات الدفع بالبطاقة)، ومزود الإشعارات Firebase Cloud Messaging (لإرسال الإشعارات). لا تُباع بياناتك لأي طرف ثالث.
-</p>
-<div class="en">We share only the minimum necessary data with: Paymob (to process card payments) and Firebase Cloud Messaging (to deliver push notifications). We do not sell your data to any third party.</div>
+<p>نشارك المعلومات الضرورية فقط مع:</p>
+<ul>
+<li>
+  <strong>مندوب التوصيل والمتجر:</strong> الاسم ورقم الهاتف وعنوان وموقع التوصيل وتفاصيل الطلب، لتجهيزه وتوصيله.
+  <div class="en"><strong>Delivery driver and store staff:</strong> name, phone number, delivery address and location, and order details, to prepare and deliver your order.</div>
+</li>
+<li>
+  <strong>Paymob:</strong> لإتمام عمليات الدفع بالبطاقة.
+  <div class="en"><strong>Paymob:</strong> to process card payments.</div>
+</li>
+<li>
+  <strong>Google (Firebase Authentication وFirebase Cloud Messaging وخرائط Google):</strong> للتحقق من رقم الهاتف وتسجيل الدخول وإرسال الإشعارات وعرض الخرائط. وتسجيل الدخول عبر Apple يتم من خلال Apple.
+  <div class="en"><strong>Google (Firebase Authentication, Firebase Cloud Messaging, Google Maps):</strong> phone verification, sign-in, notifications and maps. Sign in with Apple is handled by Apple.</div>
+</li>
+<li>
+  <strong>OpenStreetMap (Nominatim):</strong> تُرسل إحداثيات موقعك لتحويلها إلى اسم المنطقة.
+  <div class="en"><strong>OpenStreetMap (Nominatim):</strong> your coordinates are sent to turn them into an area name.</div>
+</li>
+<li>
+  <strong>مزود الاستضافة (Hetzner):</strong> لتشغيل الخوادم وتخزين البيانات.
+  <div class="en"><strong>Hosting provider (Hetzner):</strong> runs our servers and stores the data.</div>
+</li>
+</ul>
+<p>لا تُباع بياناتك لأي طرف ثالث.</p>
+<div class="en">We do not sell your data to any third party.</div>
 
 <h2>٤. الاحتفاظ بالبيانات وحذف الحساب — Data Retention &amp; Account Deletion</h2>
 <p>
-نحتفظ ببياناتك طالما حسابك نشطًا. يمكنك حذف حسابك في أي وقت من داخل التطبيق مباشرة (الملف الشخصي ← حذف الحساب نهائياً)، أو بالتواصل معنا عبر أرقام الدعم الفني أدناه. عند الحذف، يتم محو بياناتك الشخصية (الاسم، البريد الإلكتروني، رقم الهاتف، العناوين) فوراً، مع الاحتفاظ بسجل الطلبات بشكل مجهول (غير مرتبط بهويتك) لأغراض محاسبية وقانونية فقط.
+نحتفظ ببياناتك طالما حسابك نشطًا. يمكنك حذف حسابك في أي وقت من داخل التطبيق مباشرة (الملف الشخصي ← حذف الحساب نهائياً)، أو بالتواصل معنا عبر أرقام الدعم الفني أدناه. عند الحذف، يتم فوراً محو الاسم والبريد الإلكتروني ورقم الهاتف والعناوين المحفوظة من حسابك. يتم الاحتفاظ بسجلات الطلبات السابقة، بما فيها عنوان وموقع التوصيل المسجلين على كل طلب، لأغراض محاسبية وقانونية فقط.
 </p>
-<div class="en">We retain your data while your account is active. You can delete your account at any time directly from within the app (Profile → Delete Account), or by contacting our support numbers below. On deletion, your personal data (name, email, phone number, addresses) is erased immediately; order history is kept only in anonymized form for legal/accounting purposes.</div>
+<div class="en">We retain your data while your account is active. You can delete your account at any time directly from within the app (Profile → Delete Account), or by contacting our support numbers below. On deletion, the name, email, phone number and saved addresses on your account are erased immediately. Past order records, including the delivery address and location recorded on each order, are kept for legal and accounting purposes only.</div>
 
 <h2>٥. خصوصية الأطفال — Children's Privacy</h2>
 <p>هذا التطبيق غير موجه للأطفال دون سن 13 عامًا، ولا نجمع عن قصد بيانات من هذه الفئة العمرية.</p>
