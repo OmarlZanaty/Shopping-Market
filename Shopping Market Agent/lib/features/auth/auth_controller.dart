@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../core/services/notification_service.dart';
+import '../../core/network/dio_client.dart';
 import '../../core/storage/secure_storage_keys.dart';
 import 'agent_api.dart';
 
@@ -51,7 +52,22 @@ class AgentSession {
 
 class AgentAuthController extends StateNotifier<AsyncValue<AgentSession>> {
   AgentAuthController(this._api) : super(const AsyncValue.loading()) {
+    DioClient.I.onSessionInvalidated = invalidateSession;
     bootstrap();
+  }
+
+  int _generation = 0;
+
+  void invalidateSession() {
+    _generation++;
+    state = const AsyncValue.data(AgentSession.empty);
+  }
+
+  @override
+  void dispose() {
+    _generation++;
+    DioClient.I.onSessionInvalidated = null;
+    super.dispose();
   }
 
   final AgentAuthApi _api;
@@ -62,13 +78,16 @@ class AgentAuthController extends StateNotifier<AsyncValue<AgentSession>> {
   /// Called at app start. If a token exists, fetch /me/ to verify (and detect
   /// is_blocked). Otherwise transition to unauthenticated.
   Future<void> bootstrap() async {
+    final generation = _generation;
     try {
       final token = await _storage.read(key: SecureStorageKeys.accessToken);
+      if (generation != _generation) return;
       if (token == null) {
         state = const AsyncValue.data(AgentSession.empty);
         return;
       }
       final me = await _api.me();
+      if (generation != _generation) return;
       final isBlocked = me['is_blocked'] == true || me['is_active'] == false;
       final session = AgentSession(
         id: me['id']?.toString(),
@@ -86,15 +105,18 @@ class AgentAuthController extends StateNotifier<AsyncValue<AgentSession>> {
         try { await AgentNotificationService.I.syncTokenAfterAuth(); } catch (_) {}
       }
     } catch (e, st) {
+      if (generation != _generation) return;
       debugPrint('[Auth] bootstrap failed: $e');
       state = const AsyncValue.data(AgentSession.empty);
     }
   }
 
   Future<void> login(String phone, String password) async {
+    final generation = ++_generation;
     state = const AsyncValue.loading();
     try {
       final data = await _api.login(phone, password);
+      if (generation != _generation) return;
       final user = data['user'] is Map ? Map<String, dynamic>.from(data['user']) : {};
       final role = AgentRole.fromString(user['role']?.toString());
       if (role == AgentRole.unknown) {
@@ -107,6 +129,7 @@ class AgentAuthController extends StateNotifier<AsyncValue<AgentSession>> {
         name: user['full_name']?.toString(),
         phone: user['phone']?.toString(),
         role: role,
+        isBlocked: user['is_blocked'] == true || user['is_active'] == false,
         branchId: (user['branch_id'] ?? user['branch'])?.toString(),
       );
       state = AsyncValue.data(session);
@@ -114,14 +137,15 @@ class AgentAuthController extends StateNotifier<AsyncValue<AgentSession>> {
       // Sync FCM token immediately after login.
       try { await AgentNotificationService.I.syncTokenAfterAuth(); } catch (_) {}
     } catch (e, st) {
+      if (generation != _generation) return;
       state = AsyncValue.error(e, st);
       rethrow;
     }
   }
 
   Future<void> logout() async {
+    invalidateSession();
     await _api.logout();
-    state = const AsyncValue.data(AgentSession.empty);
   }
 }
 

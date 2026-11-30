@@ -6,6 +6,7 @@ import 'order_models.dart';
 /// All agent-side order endpoints. Each method handles the envelope shape.
 class OrdersApi {
   OrdersApi();
+  void Function()? onDeliveryChanged;
   final _dio = DioClient.I.dio;
 
   Future<List<OrderModel>> list({
@@ -57,12 +58,15 @@ class OrdersApi {
       if (amountCollected != null) 'amount_collected': amountCollected,
       if (deliveryPhotoUrl != null) 'delivery_photo_url': deliveryPhotoUrl,
     });
+    onDeliveryChanged?.call();
     final body = ApiEnvelope.unwrap(res.data) ?? res.data;
     return Map<String, dynamic>.from(body is Map ? body : {});
   }
 
-  Future<void> failedDelivery(String orderId, {String reason = 'فشل التوصيل'}) async =>
-      _dio.patch(ApiConstants.agentFailedDelivery(orderId), data: {'reason': reason});
+  Future<void> failedDelivery(String orderId, {String reason = 'فشل التوصيل'}) async {
+    await _dio.patch(ApiConstants.agentFailedDelivery(orderId), data: {'reason': reason});
+    onDeliveryChanged?.call();
+  }
 
   Future<void> forceClose(String orderId, {
     required String deliveryPhotoUrl,

@@ -10,6 +10,9 @@ class DioClient {
   DioClient._();
   static final DioClient I = DioClient._();
   late final Dio dio;
+  VoidCallback? onSessionInvalidated;
+
+  void invalidateSession() => onSessionInvalidated?.call();
   final _storage = const FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
   );
@@ -139,6 +142,7 @@ class _AuthInterceptor extends Interceptor {
     try {
       final refresh = await _storage.read(key: SecureStorageKeys.refreshToken);
       if (refresh == null) {
+        DioClient.I.invalidateSession();
         await _storage.deleteAll();
         return null;
       }
@@ -152,6 +156,7 @@ class _AuthInterceptor extends Interceptor {
       final newRefresh = r.data['refresh'] ?? r.data['data']?['refresh'];
 
       if (newAccess == null) {
+        DioClient.I.invalidateSession();
         await _storage.deleteAll();
         return null;
       }
@@ -162,6 +167,7 @@ class _AuthInterceptor extends Interceptor {
       }
       return newAccess.toString();
     } catch (_) {
+      DioClient.I.invalidateSession();
       await _storage.deleteAll();
       return null;
     }

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/services/location_service.dart';
+import '../../../core/services/driver_tracking_controller.dart';
 import '../../../core/widgets/order_card.dart';
 import '../../auth/auth_controller.dart';
 import '../../orders/data/order_models.dart';
@@ -29,8 +29,10 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
   }
 
   Future<void> _promptForLocationOnce() async {
-    if (_trackingPrompted) return;
+    if (!mounted || _trackingPrompted) return;
     _trackingPrompted = true;
+    final tracking = ref.read(driverTrackingControllerProvider);
+    final generation = tracking.consentGeneration;
     await showDialog<void>(
       context: context,
       builder: (_) => AlertDialog(
@@ -49,7 +51,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
           ElevatedButton(
             onPressed: () async {
               Navigator.of(context).pop();
-              await AgentLocationService.I.start();
+              tracking.allow(generation);
             },
             child: const Text('السماح'),
           ),
@@ -100,7 +102,6 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
                 ),
               );
               if (confirm != true || !mounted) return;
-              await AgentLocationService.I.stop();
               await ref.read(agentAuthControllerProvider.notifier).logout();
               if (mounted) context.go('/login');
             },

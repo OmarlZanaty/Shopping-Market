@@ -9,6 +9,7 @@ import 'app_router.dart';
 import 'core/constants/app_colors.dart';
 import 'core/network/dio_client.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/driver_tracking_controller.dart';
 import 'core/storage/offline_queue.dart';
 import 'core/theme/app_theme.dart';
 import 'features/orders/data/orders_providers.dart';
@@ -139,6 +140,7 @@ class _AgentAppState extends ConsumerState<AgentApp> with WidgetsBindingObserver
   @override
   Widget build(BuildContext context) {
     // Read (not watch) — router is stable, created once.
+    ref.watch(driverTrackingControllerProvider);
     final router = ref.watch(agentRouterProvider);
     return MaterialApp.router(
       title: 'Shopping Market Agent',

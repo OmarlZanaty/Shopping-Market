@@ -76,6 +76,8 @@ class OrderItemModel {
 class OrderModel {
   final String id;
   final String orderNumber;
+  final String? driverName;
+  final String? driverId;
   final String status;
   final String customerName;
   final String customerPhone;
@@ -112,6 +114,7 @@ class OrderModel {
 
   OrderModel({
     required this.id, required this.orderNumber, required this.status,
+    this.driverName, this.driverId,
     required this.customerName, required this.customerPhone,
     required this.addressFull, this.lat, this.lng,
     required this.paymentMethod, required this.total,
@@ -151,6 +154,10 @@ class OrderModel {
       id:            j['id']?.toString() ?? '',
       orderNumber:   (j['order_number'] ?? j['order_id'] ?? '').toString(),
       status:        (j['status'] ?? 'new').toString(),
+      driverName: j['driver_name']?.toString(),
+      driverId: j['driver_info'] is Map
+          ? (j['driver_info'] as Map)['id']?.toString()
+          : null,
       // customer_info.name → delivery_name → fallback
       customerName:  (custInfo['name']  ?? j['delivery_name']  ?? j['customer_name']  ?? '').toString(),
       customerPhone: (custInfo['phone'] ?? j['delivery_phone'] ?? j['customer_phone'] ?? '').toString(),
