@@ -1,0 +1,37 @@
+# Agent APK build, used when Codemagic has no free minutes.
+# The output is debug-signed: re-sign it with the agent upload key before giving it to anyone.
+name: Android Agent APK
+
+on:
+  push:
+    tags:
+      - 'gh-agent-*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: Shopping Market Agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-apk-unsigned-release
+          path: Shopping Market Agent/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 3
