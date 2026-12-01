@@ -205,6 +205,11 @@ workflows:
         # Uploads the build to TestFlight automatically. Flip to a production
         # submission later once TestFlight looks good.
         submit_to_testflight: true
+        # Also submit this build to App Store review and release on approval.
+        # What's New comes from "Shopping Market/release_notes.json".
+        submit_to_app_store: true
+        cancel_previous_submissions: true
+        release_type: AFTER_APPROVAL
         # Leave beta groups empty until you create one in App Store Connect.
 
   # Android output is debug-signed here; re-sign with the upload keystore after download.
