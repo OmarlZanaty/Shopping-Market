@@ -10,7 +10,7 @@ import '../utils/constants.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated, guest }
 
-/// Outcome of a social (Google/Facebook) login attempt.
+/// Outcome of a social (Google/Apple) login attempt.
 /// [needsPhone] means the backend recognised a new account and requires a phone
 /// number before it can create the user — the UI should prompt and retry.
 enum SocialLoginResult { success, needsPhone, failed }
@@ -270,29 +270,16 @@ class AuthProvider extends ChangeNotifier {
   }
 
   // ─── Social Login ────────────────────────────────────────────────────────
-  Future<bool> loginWithGoogle() async {
-    _setLoading(true);
-    try {
-      // Google sign-in handled in the screen, this receives the result
-      // See auth_screen.dart for the actual Google sign-in call
-      return false;
-    } finally {
-      _setLoading(false);
-    }
-  }
-
   Future<SocialLoginResult> handleSocialLogin({
     required String provider,
-    required String socialId,
+    required String token,
     String? phone,
     String? fullName,
-    String? email,
-    String? token,
   }) async {
     _setLoading(true);
     try {
-      final data = await _api.socialLogin(provider, socialId,
-          phone: phone, fullName: fullName, email: email, token: token);
+      final data = await _api.socialLogin(provider,
+          token: token, phone: phone, fullName: fullName);
       _user = data['user'] is Map
           ? UserModel.fromJson(Map<String, dynamic>.from(data['user'] as Map))
           : await _api.getProfile();

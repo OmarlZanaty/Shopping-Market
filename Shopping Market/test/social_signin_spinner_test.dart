@@ -39,11 +39,9 @@ class _HangingAuthProvider extends AuthProvider {
   @override
   Future<SocialLoginResult> handleSocialLogin({
     required String provider,
-    required String socialId,
+    required String token,
     String? phone,
     String? fullName,
-    String? email,
-    String? token,
   }) =>
       Completer<SocialLoginResult>().future; // never completes
 }
@@ -54,11 +52,9 @@ class _FailingAuthProvider extends AuthProvider {
   @override
   Future<SocialLoginResult> handleSocialLogin({
     required String provider,
-    required String socialId,
+    required String token,
     String? phone,
     String? fullName,
-    String? email,
-    String? token,
   }) async =>
       SocialLoginResult.failed;
 }
@@ -70,6 +66,40 @@ Widget _wrap(AuthProvider auth) => ChangeNotifierProvider<AuthProvider>.value(
 
 bool get _isSpinning =>
     find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
+
+/// A signed-in Google account whose ID token is [idToken].
+void _mockGoogleAccount({String? idToken}) {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(_googleChannel, (call) async {
+    if (call.method == 'signIn') {
+      return <String, dynamic>{
+        'id': 'test-user',
+        'email': 'review@example.com',
+        'displayName': 'App Review',
+      };
+    }
+    if (call.method == 'getTokens') {
+      return <String, dynamic>{'idToken': idToken, 'accessToken': 'unused'};
+    }
+    return null;
+  });
+}
+
+/// Records what the screen asks the backend to sign in with.
+class _RecordingAuthProvider extends AuthProvider {
+  final calls = <(String, String)>[];
+
+  @override
+  Future<SocialLoginResult> handleSocialLogin({
+    required String provider,
+    required String token,
+    String? phone,
+    String? fullName,
+  }) async {
+    calls.add((provider, token));
+    return SocialLoginResult.failed;
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -109,15 +139,7 @@ void main() {
   testWidgets(
     'social sign-in stops spinning when the backend exchange never settles',
     (tester) async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(_googleChannel, (call) async {
-        if (call.method != 'signIn') return null;
-        return <String, dynamic>{
-          'id': 'test-user',
-          'email': 'review@example.com',
-          'displayName': 'App Review',
-        };
-      });
+      _mockGoogleAccount(idToken: 'test-id-token');
 
       await tester.pumpWidget(_wrap(_HangingAuthProvider()));
       await tester.pumpAndSettle();
@@ -134,4 +156,32 @@ void main() {
               'handleSocialLogin await stranded this spinner.');
     },
   );
+
+  testWidgets('Google sign-in sends the ID token to the backend',
+      (tester) async {
+    _mockGoogleAccount(idToken: 'test-id-token');
+    final auth = _RecordingAuthProvider();
+    await tester.pumpWidget(_wrap(auth));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Google').first);
+    await tester.pumpAndSettle();
+
+    expect(auth.calls, [('google', 'test-id-token')]);
+  });
+
+  testWidgets('Google sign-in without an ID token never reaches the backend',
+      (tester) async {
+    _mockGoogleAccount(idToken: null);
+    final auth = _RecordingAuthProvider();
+    await tester.pumpWidget(_wrap(auth));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Google').first);
+    await tester.pumpAndSettle();
+
+    expect(auth.calls, isEmpty);
+    expect(_isSpinning, isFalse);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
 }

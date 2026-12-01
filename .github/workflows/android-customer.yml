@@ -1,0 +1,40 @@
+# Customer APK + AAB build, used when Codemagic has no free minutes.
+# The output is debug-signed: re-sign it with the customer upload key before giving it to anyone.
+name: Android Customer APK
+
+on:
+  push:
+    tags:
+      - 'gh-customer-*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: Shopping Market
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - run: flutter build appbundle --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: customer-unsigned-release
+          path: |
+            Shopping Market/build/app/outputs/flutter-apk/app-release.apk
+            Shopping Market/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 3

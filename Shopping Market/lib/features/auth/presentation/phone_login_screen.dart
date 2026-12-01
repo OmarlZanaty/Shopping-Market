@@ -446,10 +446,16 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
         if (mounted) setState(() => _isLoading = false);
         return;
       }
+      // The backend takes the identity from this token alone.
+      final authentication =
+          await account.authentication.timeout(const Duration(seconds: 20));
+      final idToken = authentication.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw StateError('Google returned no ID token');
+      }
       await _completeSocialLogin(
         provider: 'google',
-        socialId: account.id,
-        email: account.email,
+        token: idToken,
         fullName: account.displayName,
       );
     } catch (e) {
@@ -465,10 +471,8 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
     }
   }
 
-  /// Apple only returns the user's name on the very first authorization —
-  /// the backend verifies `identityToken` itself (see apple_auth.py) rather
-  /// than trusting a client-supplied id, so `socialId` here is just a
-  /// fallback the server ignores once it decodes the token.
+  /// Apple only returns the user's name on the very first authorization. The
+  /// backend verifies `identityToken` itself and takes the identity from it.
   Future<void> _appleSignIn() async {
     if (_isLoading) return;
     setState(() => _isLoading = true);
@@ -487,12 +491,14 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
       final fullName = [credential.givenName, credential.familyName]
           .where((s) => s != null && s.isNotEmpty)
           .join(' ');
+      final identityToken = credential.identityToken;
+      if (identityToken == null || identityToken.isEmpty) {
+        throw StateError('Apple returned no identity token');
+      }
       await _completeSocialLogin(
         provider: 'apple',
-        socialId: credential.userIdentifier ?? '',
-        email: credential.email,
+        token: identityToken,
         fullName: fullName.isNotEmpty ? fullName : null,
-        token: credential.identityToken,
       );
     } on SignInWithAppleAuthorizationException catch (e) {
       if (!mounted) return;
@@ -517,16 +523,14 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
     }
   }
 
-  /// Sends the provider profile to the backend. New social users must supply a
+  /// Sends the provider token to the backend. New social users must supply a
   /// phone number, so on the backend's "phone required" response we prompt for
   /// one and retry. On success we route to the home screen.
   Future<void> _completeSocialLogin({
     required String provider,
-    required String socialId,
-    String? email,
+    required String token,
     String? fullName,
     String? phone,
-    String? token,
   }) async {
     final auth = context.read<AuthProvider>();
     // Bounded for the same reason the OTP screen's chain is: App Review
@@ -540,11 +544,9 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
       result = await auth
           .handleSocialLogin(
             provider: provider,
-            socialId: socialId,
-            email: email,
+            token: token,
             fullName: fullName,
             phone: phone,
-            token: token,
           )
           .timeout(const Duration(seconds: 20));
     } on TimeoutException {
@@ -572,11 +574,9 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
         }
         await _completeSocialLogin(
           provider: provider,
-          socialId: socialId,
-          email: email,
+          token: token,
           fullName: fullName,
           phone: entered,
-          token: token,
         );
         return;
       case SocialLoginResult.failed:

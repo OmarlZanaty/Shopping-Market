@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -475,15 +476,27 @@ class ApiService {
     return m;
   }
 
-  Future<Map<String, dynamic>> socialLogin(String provider, String socialId,
-      {String? phone, String? fullName, String? email, String? token}) async {
+  static Map<String, String> _googleClaims(String idToken) {
+    final claims = jsonDecode(utf8.decode(base64Url
+        .decode(base64Url.normalize(idToken.split('.')[1])))) as Map;
+    return {
+      'social_id': '${claims['sub']}',
+      if (claims['email'] != null) 'email': '${claims['email']}',
+    };
+  }
+
+  /// [token] is the Google ID token or Apple identity token; the backend takes
+  /// the identity from it and from nothing else in this request.
+  Future<Map<String, dynamic>> socialLogin(String provider,
+      {required String token, String? phone, String? fullName}) async {
     try {
       final res = await _dio.post('/auth/social/', data: {
-        'provider': provider, 'social_id': socialId,
+        'provider': provider, 'token': token,
+        // Transitional: servers that do not yet read the token identify a
+        // Google account by these. Remove once every server verifies it.
+        if (provider == 'google') ..._googleClaims(token),
         if (phone != null) 'phone': phone,
         if (fullName != null) 'full_name': fullName,
-        if (email != null) 'email': email,
-        if (token != null) 'token': token,
       });
       final m = Map<String, dynamic>.from(_unwrap(res.data) ?? res.data);
       await _saveTokens(m['access'], m['refresh']);

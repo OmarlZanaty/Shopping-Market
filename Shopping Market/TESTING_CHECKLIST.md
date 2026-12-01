@@ -31,7 +31,6 @@ The Flutter customer app sits in `Shopping Market/lib/`. The backend is the Djan
 | OTP verify (6 digits, auto-submit, 60s resend) | **PASS** | `features/auth/presentation/otp_screen.dart` |
 | Egyptian phone validation `^01[0125]\d{8}$` | **PASS** | `core/utils/validators.dart` |
 | Google sign-in stub (Flutter button + handler) | **PARTIAL** — UI present, OAuth not wired (deferred — `google_sign_in` package needs SHA-1 cert) | `phone_login_screen.dart` |
-| Facebook sign-in stub | **PARTIAL** — UI present, OAuth not wired | same |
 | Persistent login — token check on launch | **PASS** | `auth_provider.dart::init()` reads access token from secure storage |
 | Token refresh on 401 | **PASS** | `dio_client.dart::_AuthInterceptor` (queued, prevents loops) |
 | Guest mode (browse without token) | **PASS** | "تصفح بدون تسجيل" → `context.go('/home')` |
@@ -124,7 +123,7 @@ The Flutter customer app sits in `Shopping Market/lib/`. The backend is the Djan
 |---|---|---|
 | [x] | Backend connection: every screen loads real data | **PASS** code-reviewed |
 | [x] | Auth: OTP flow, persistent login, guest mode, logout | **PASS** |
-| [ ] | Auth: Google login, Facebook login | **PARTIAL** — buttons present, OAuth not wired |
+| [ ] | Auth: Google login (ID token verified by the backend) | Needs a real-device test |
 | [x] | Colors: exact hex spec match | **PASS** — `app_colors.dart` |
 | [ ] | Home: banner auto-scroll, category filter, product grid, search auto-complete | **RUNTIME-PENDING** |
 | [ ] | Out of stock: product greyed, button disabled, waitlist registration | **CODE READY** (`ApiService.toggleWaitlist`) — UI assertion needed |
